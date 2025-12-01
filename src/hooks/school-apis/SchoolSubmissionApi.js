@@ -496,6 +496,40 @@ export const submitSchoolApplicationSaleCreate = async (payload) => {
 };
 
 /**
+ * Submit school application sale only (without confirmation)
+ * @param {Object} payload - The complete payload matching the API structure
+ * @returns {Promise} - Axios response
+ */
+export const submitSchoolApplicationSaleOnly = async (payload) => {
+  try {
+    const endpoint = '/student-admissions-sale/create/sale/only';
+    const fullUrl = `${BASE_URL}${endpoint}`;
+    console.log('🌐 Submitting to:', fullUrl);
+    console.log('📦 Payload size:', JSON.stringify(payload).length, 'bytes');
+    console.log('📋 Payload:', JSON.stringify(payload, null, 2));
+    
+    const response = await apiClient.post(endpoint, payload);
+    console.log('✅ Response received:', response.status, response.statusText);
+    return response.data;
+  } catch (error) {
+    console.error('❌ Error submitting school application sale only:', error);
+    console.error('📡 Request URL:', `${BASE_URL}/student-admissions-sale/create/sale/only`);
+    
+    // Log detailed error information
+    if (error.response) {
+      console.error('📊 Server Error Response:', {
+        status: error.response.status,
+        statusText: error.response.statusText,
+        data: error.response.data,
+        headers: error.response.headers
+      });
+    }
+    
+    throw error;
+  }
+};
+
+/**
  * Map school application sale form data to create API payload structure
  * @param {Object} formData - Complete form data from SchoolSaleForm
  * @param {Object} paymentData - Payment form data
@@ -700,6 +734,90 @@ export const mapSchoolApplicationSaleToPayload = (formData, paymentData, details
   console.log('  - addressDetails.cityId:', payload.addressDetails?.cityId);
   console.log('  - addressDetails.stateId:', payload.addressDetails?.stateId);
   console.log('  - addressDetails.districtId:', payload.addressDetails?.districtId);
+
+  return payload;
+};
+
+/**
+ * Map school application sale form data to sale-only API payload structure
+ * This is for the "Sale & Confirm" button that posts directly to /create/sale/only
+ * @param {Object} formData - Complete form data from SchoolSaleForm
+ * @param {Object} detailsObject - Details object from application data
+ * @returns {Object} - Mapped payload matching API structure
+ */
+export const mapSchoolApplicationSaleOnlyToPayload = (formData, detailsObject) => {
+  // Helper function to convert value to number or return 0
+  const toNumber = (value) => {
+    if (value === null || value === undefined || value === '') return 0;
+    const num = Number(value);
+    return isNaN(num) ? 0 : num;
+  };
+
+  // Helper function to convert value to string
+  const toString = (value) => {
+    if (value === null || value === undefined) return '';
+    return String(value);
+  };
+
+  // Helper function to convert date string to ISO format
+  const toISODate = (dateString) => {
+    if (!dateString) return new Date().toISOString();
+    try {
+      const date = new Date(dateString);
+      return isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString();
+    } catch {
+      return new Date().toISOString();
+    }
+  };
+
+  // Map address details - prioritize ID fields
+  const addressDetails = {
+    doorNo: toString(formData.doorNo || ''),
+    street: toString(formData.streetName || ''),
+    landmark: toString(formData.landmark || ''),
+    area: toString(formData.area || ''),
+    cityId: toNumber(formData.cityId || 0),
+    mandalId: toNumber(formData.mandalId || 0),
+    districtId: toNumber(formData.districtId || 0),
+    pincode: toNumber(formData.pincode || 0),
+    stateId: toNumber(formData.stateId || 0),
+    createdBy: 0
+  };
+
+  // Build the payload matching the provided structure
+  const payload = {
+    firstName: toString(formData.firstName || ''),
+    lastName: toString(formData.surName || ''),
+    genderId: toNumber(formData.genderId || 0),
+    apaarNo: toString(formData.aaparNo || ''),
+    dob: toISODate(formData.dob),
+    aadharCardNo: toNumber(formData.aadharCardNo || 0),
+    quotaId: toNumber(formData.quotaId || 0),
+    proReceiptNo: toNumber(formData.proReceiptNo || 0),
+    appSaleDate: toISODate(formData.appSaleDate || new Date()),
+    admissionReferedBy: toString(formData.admissionReferedBy || formData.quotaAdmissionReferredBy || ''),
+    fatherName: toString(formData.fatherName || ''),
+    fatherMobileNo: toNumber(formData.fatherMobile || 0),
+    academicYearId: toNumber(formData.academicYearId || 0),
+    branchId: toNumber(formData.branchId || formData.campusId || 0),
+    studentTypeId: toNumber(formData.studentTypeId || 0),
+    classId: toNumber(formData.classId || formData.joiningClassId || 0),
+    orientationId: toNumber(formData.orientationId || 0),
+    appTypeId: toNumber(formData.appTypeId || 0),
+    addressDetails: addressDetails,
+    studAdmsNo: toNumber(detailsObject?.applicationNo || detailsObject?.studAdmsNo || 0),
+    createdBy: 0
+  };
+
+  console.log('✅ Sale Only Payload Created:');
+  console.log('  - firstName:', payload.firstName);
+  console.log('  - lastName:', payload.lastName);
+  console.log('  - genderId:', payload.genderId);
+  console.log('  - academicYearId:', payload.academicYearId);
+  console.log('  - branchId:', payload.branchId);
+  console.log('  - classId:', payload.classId);
+  console.log('  - orientationId:', payload.orientationId);
+  console.log('  - studAdmsNo:', payload.studAdmsNo);
 
   return payload;
 };

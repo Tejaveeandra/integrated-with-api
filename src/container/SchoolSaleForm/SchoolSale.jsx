@@ -10,6 +10,7 @@ import leftArrowBlueColor from "../../assets/leftArrowBlueColor";
 import applicationSaleicon from "../../assets/applicationSaleicon";
 import rightArrowBlueColor from "../../assets/rightArrowBlueColor";
 import PaymentPopup from "../../widgets/PaymentPopup/whole-payment-popup/PaymentPopup.jsx";
+import { submitSchoolApplicationSaleOnly, mapSchoolApplicationSaleOnlyToPayload } from "../../hooks/school-apis/SchoolSubmissionApi";
 
 import PersonalInformationForSchool from "../../components/CollegSaleFormComponents/PersonalInformation/PersnoalInformationForSchool";
 import ParentInformationForSchool from "../../components/CollegSaleFormComponents/ParentInformation/ParentInformationForSchool";
@@ -135,20 +136,45 @@ const SchoolSale = () => {
     });
   };
 
-  const handleSaleAndConform = (formik) => {
-    // Store current form values
-    setFormValues(formik.values);
+  const handleSaleAndConform = async (formik) => {
+    // Store current form values (make sure we're getting the latest values)
+    const currentValues = JSON.parse(JSON.stringify(formik.values));
+    setFormValues(currentValues);
     
-    // Validate form before navigating
-    formik.validateForm().then((errors) => {
+    // Validate form before submitting
+    formik.validateForm().then(async (errors) => {
       if (Object.keys(errors).length === 0) {
-        // Navigate to confirmation page with form data and application data
-        navigate('/school-application-confirmation', {
-          state: {
-            applicationData: applicationData,
-            formData: formik.values
-          }
-        });
+        try {
+          console.log("📋 ===== SCHOOL SALE & CONFIRM - SUBMITTING DATA =====");
+          console.log("Form Values:", currentValues);
+          console.log("Application Data:", applicationData);
+          
+          // Map form data to payload structure
+          const payload = mapSchoolApplicationSaleOnlyToPayload(
+            currentValues,
+            applicationData
+          );
+          
+          console.log("📤 Submitting to: /student-admissions-sale/create/sale/only");
+          console.log("📦 Payload:", JSON.stringify(payload, null, 2));
+          
+          // Submit to API
+          const response = await submitSchoolApplicationSaleOnly(payload);
+          
+          console.log("✅ Success! Response:", response);
+          
+          // Navigate to confirmation page after successful submission
+          navigate('/school-application-confirmation', {
+            state: {
+              applicationData: applicationData,
+              formData: currentValues
+            }
+          });
+          
+        } catch (error) {
+          console.error("❌ Error submitting sale & confirm:", error);
+          alert("Error submitting sale & confirm. Please check console for details.");
+        }
       } else {
         // Mark all fields as touched to show errors
         formik.setTouched(

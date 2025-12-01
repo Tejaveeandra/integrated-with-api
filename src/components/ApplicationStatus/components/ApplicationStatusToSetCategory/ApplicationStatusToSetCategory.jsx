@@ -11,7 +11,7 @@ const ApplicationStatus = () => {
   // Set to 'school' by default
   useEffect(() => {
     // Always set to 'school' on component mount
-    localStorage.setItem('category', 'school');
+    localStorage.setItem('category', 'college');
   }, []);
   
   const category = localStorage.getItem('category') || 'school'; // Default to school

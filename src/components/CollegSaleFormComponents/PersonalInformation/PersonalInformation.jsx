@@ -34,31 +34,113 @@ const PersonalInformation = () => {
   const { data: religionData } = useGetReligion();
   const { data: bloodGroupData } = useGetBloodGroup();
 
+  // Create name-to-ID maps for storing IDs
+  const quotaNameToId = useMemo(() => {
+    const map = new Map();
+    if (Array.isArray(quotaData)) {
+      quotaData.forEach((q) => {
+        if (q.name && q.id) {
+          map.set(q.name, q.id);
+        }
+      });
+    }
+    return map;
+  }, [quotaData]);
+
+  const admissionTypeNameToId = useMemo(() => {
+    const map = new Map();
+    if (Array.isArray(admissionData)) {
+      admissionData.forEach((a) => {
+        const name = a.name || a.admissionTypeName || a.admission_type_name;
+        const id = a.id || a.admissionTypeId || a.admission_type_id;
+        if (name && id) {
+          map.set(name, id);
+          map.set(toTitleCase(name), id); // Also store title-cased version
+        }
+      });
+    }
+    return map;
+  }, [admissionData]);
+
+  const foodTypeNameToId = useMemo(() => {
+    const map = new Map();
+    if (Array.isArray(foodData)) {
+      foodData.forEach((food) => {
+        const name = food.name || food.foodTypeName;
+        const id = food.id || food.foodTypeId;
+        if (name && id) {
+          map.set(name, id);
+          map.set(toTitleCase(name), id);
+        }
+      });
+    }
+    return map;
+  }, [foodData]);
+
+  const casteNameToId = useMemo(() => {
+    const map = new Map();
+    if (Array.isArray(casteData)) {
+      casteData.forEach((c) => {
+        if (c.name && c.id) {
+          map.set(c.name, c.id);
+        }
+      });
+    }
+    return map;
+  }, [casteData]);
+
+  const religionNameToId = useMemo(() => {
+    const map = new Map();
+    if (Array.isArray(religionData)) {
+      religionData.forEach((r) => {
+        const name = r.name || r.religionName;
+        const id = r.id || r.religionId;
+        if (name && id) {
+          map.set(name, id);
+          map.set(toTitleCase(name), id);
+        }
+      });
+    }
+    return map;
+  }, [religionData]);
+
+  const bloodGroupNameToId = useMemo(() => {
+    const map = new Map();
+    if (Array.isArray(bloodGroupData)) {
+      bloodGroupData.forEach((b) => {
+        if (b.name && b.id) {
+          map.set(b.name, b.id);
+        }
+      });
+    }
+    return map;
+  }, [bloodGroupData]);
+
   // Build field map with API results - memoized to prevent unnecessary recalculations
   const fieldMap = useMemo(() => {
     return personalInfoFields.reduce((acc, f) => {
       let field = { ...f };
 
       if (f.name === "quotaAdmissionReferredBy")
-        field.options = quotaData?.map((q) => q.name) || [];
+        field.options = Array.isArray(quotaData) ? quotaData.map((q) => q.name) : [];
 
       if (f.name === "employeeId")
-        field.options = employeesData?.map((emp) => toTitleCase(emp.name)) || [];
+        field.options = Array.isArray(employeesData) ? employeesData.map((emp) => toTitleCase(emp.name)) : [];
 
       if (f.name === "admissionType")
-        field.options = admissionData?.map((a) => toTitleCase(a.name)) || [];
+        field.options = Array.isArray(admissionData) ? admissionData.map((a) => toTitleCase(a.name)) : [];
 
       if (f.name === "foodType")
-        field.options = foodData?.map((food) => toTitleCase(food.name)) || [];
+        field.options = Array.isArray(foodData) ? foodData.map((food) => toTitleCase(food.name)) : [];
 
       if (f.name === "caste")
-        field.options = casteData?.map((c) => c.name) || [];
+        field.options = Array.isArray(casteData) ? casteData.map((c) => c.name) : [];
 
       if (f.name === "religion")
-        field.options = religionData?.map((r) => toTitleCase(r.name)) || [];
+        field.options = Array.isArray(religionData) ? religionData.map((r) => toTitleCase(r.name)) : [];
 
       if (f.name === "bloodGroup")
-        field.options = bloodGroupData?.map((b) => b.name) || [];
+        field.options = Array.isArray(bloodGroupData) ? bloodGroupData.map((b) => b.name) : [];
 
       acc[f.name] = field;
       return acc;
@@ -75,6 +157,103 @@ const PersonalInformation = () => {
       setFieldValue("employeeId", "");
     }
   }, [isStaff, values.employeeId, setFieldValue]);
+
+  // Store genderId when gender changes
+  useEffect(() => {
+    if (values.gender) {
+      const genderMap = new Map([
+        ["MALE", 1],
+        ["FEMALE", 2],
+        ["Male", 1],
+        ["Female", 2],
+        ["Other", 3],
+      ]);
+      const genderId = genderMap.get(values.gender);
+      if (genderId !== undefined && genderId !== null) {
+        setFieldValue("genderId", genderId);
+      }
+    } else if (values.genderId) {
+      setFieldValue("genderId", null);
+    }
+  }, [values.gender, setFieldValue]);
+
+  // Store quotaId when quotaAdmissionReferredBy changes
+  useEffect(() => {
+    if (values.quotaAdmissionReferredBy && quotaNameToId.has(values.quotaAdmissionReferredBy)) {
+      const id = quotaNameToId.get(values.quotaAdmissionReferredBy);
+      setFieldValue("quotaId", id);
+    } else if (!values.quotaAdmissionReferredBy && values.quotaId) {
+      setFieldValue("quotaId", null);
+    }
+  }, [values.quotaAdmissionReferredBy, quotaNameToId, setFieldValue]);
+
+  // Store appTypeId when admissionType changes
+  useEffect(() => {
+    if (values.admissionType) {
+      let id = admissionTypeNameToId.get(values.admissionType);
+      if (id === undefined && typeof values.admissionType === 'string') {
+        const titleCasedValue = toTitleCase(values.admissionType);
+        id = admissionTypeNameToId.get(titleCasedValue);
+      }
+      if (id !== undefined && id !== null) {
+        setFieldValue("appTypeId", id);
+      }
+    } else if (!values.admissionType && values.appTypeId) {
+      setFieldValue("appTypeId", null);
+    }
+  }, [values.admissionType, admissionTypeNameToId, setFieldValue]);
+
+  // Store foodTypeId when foodType changes
+  useEffect(() => {
+    if (values.foodType) {
+      let id = foodTypeNameToId.get(values.foodType);
+      if (id === undefined && typeof values.foodType === 'string') {
+        const titleCasedValue = toTitleCase(values.foodType);
+        id = foodTypeNameToId.get(titleCasedValue);
+      }
+      if (id !== undefined && id !== null) {
+        setFieldValue("foodTypeId", id);
+      }
+    } else if (!values.foodType && values.foodTypeId) {
+      setFieldValue("foodTypeId", null);
+    }
+  }, [values.foodType, foodTypeNameToId, setFieldValue]);
+
+  // Store casteId when caste changes
+  useEffect(() => {
+    if (values.caste && casteNameToId.has(values.caste)) {
+      const id = casteNameToId.get(values.caste);
+      setFieldValue("casteId", id);
+    } else if (!values.caste && values.casteId) {
+      setFieldValue("casteId", null);
+    }
+  }, [values.caste, casteNameToId, setFieldValue]);
+
+  // Store religionId when religion changes
+  useEffect(() => {
+    if (values.religion) {
+      let id = religionNameToId.get(values.religion);
+      if (id === undefined && typeof values.religion === 'string') {
+        const titleCasedValue = toTitleCase(values.religion);
+        id = religionNameToId.get(titleCasedValue);
+      }
+      if (id !== undefined && id !== null) {
+        setFieldValue("religionId", id);
+      }
+    } else if (!values.religion && values.religionId) {
+      setFieldValue("religionId", null);
+    }
+  }, [values.religion, religionNameToId, setFieldValue]);
+
+  // Store bloodGroupId when bloodGroup changes
+  useEffect(() => {
+    if (values.bloodGroup && bloodGroupNameToId.has(values.bloodGroup)) {
+      const id = bloodGroupNameToId.get(values.bloodGroup);
+      setFieldValue("bloodGroupId", id);
+    } else if (!values.bloodGroup && values.bloodGroupId) {
+      setFieldValue("bloodGroupId", null);
+    }
+  }, [values.bloodGroup, bloodGroupNameToId, setFieldValue]);
 
   // 🔥 Dynamic layout
   const dynamicLayout = [

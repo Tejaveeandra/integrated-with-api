@@ -107,10 +107,13 @@ const getSchoolType = async () =>
     `${CLGSALEBASEURL}${APPLICATION_SALE}/Type_of_school`
   )).data;
 
-const getFoodType = async () =>
-  (await axios.get(
+const getFoodType = async () => {
+  const response = await axios.get(
     `${CLGSALEBASEURL}${APPLICATION_CONFIRMATION}/dropdown/foodtypes`
-  )).data;
+  );
+  // Handle nested data structure: response.data.data or response.data
+  return Array.isArray(response.data?.data) ? response.data.data : (Array.isArray(response.data) ? response.data : []);
+};
 
 const getBloodGroup = async () =>
   (await axios.get(`${CLGSALEBASEURL}${APPLICATION_SALE}/BloodGroup/all`))
@@ -121,6 +124,12 @@ const getCaste = async () =>
 
 const getReligion = async () =>
   (await axios.get(`${CLGSALEBASEURL}${APPLICATION_SALE}/religions`)).data;
+
+const getConcessionReasons = async () => {
+  const response = await axios.get(`${CLGSALEBASEURL}${APPLICATION_SALE}/concessionReson/all`);
+  // Handle nested data structure: response.data.data or response.data
+  return Array.isArray(response.data?.data) ? response.data.data : (Array.isArray(response.data) ? response.data : []);
+};
 
 const getPincode = async (pinCode) =>
   (await axios.get(`${CLGSALEBASEURL}${APPLICATION_SALE}/${pinCode}`)).data;
@@ -243,6 +252,12 @@ export const useGetCaste = () =>
 
 export const useGetReligion = () =>
   useQuery({ queryKey: ["religions"], queryFn: getReligion });
+
+export const useGetConcessionReasons = () =>
+  useQuery({
+    queryKey: ["concessionReasons"],
+    queryFn: getConcessionReasons,
+  });
 
 export const useGetPincode = (pinCode) =>
   useQuery({

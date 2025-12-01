@@ -102,6 +102,42 @@ const AddressInformation = () => {
     return map;
   }, [cityRaw]);
 
+  // Sync IDs when labels are present but IDs are missing (for pre-populated data)
+  useEffect(() => {
+    // Sync stateId if state is present but stateId is missing
+    if (values.state && (!values.stateId || values.stateId === 0)) {
+      // Try to find state ID from pincode data if available
+      if (pincodeData?.stateId) {
+        setFieldValue("stateId", pincodeData.stateId);
+      }
+    }
+    
+    // Sync districtId if district is present but districtId is missing
+    if (values.district && (!values.districtId || values.districtId === 0)) {
+      // Try to find district ID from pincode data if available
+      if (pincodeData?.districtId) {
+        setFieldValue("districtId", pincodeData.districtId);
+        setSelectedDistrictId(pincodeData.districtId);
+      }
+    }
+    
+    // Sync mandalId if mandal is present but mandalId is missing
+    if (values.mandal && (!values.mandalId || values.mandalId === 0)) {
+      const mandalIdValue = mandalNameToId.get(toTitleCase(values.mandal));
+      if (mandalIdValue) {
+        setFieldValue("mandalId", mandalIdValue);
+      }
+    }
+    
+    // Sync cityId if city is present but cityId is missing
+    if (values.city && (!values.cityId || values.cityId === 0)) {
+      const cityIdValue = cityNameToId.get(toTitleCase(values.city));
+      if (cityIdValue) {
+        setFieldValue("cityId", cityIdValue);
+      }
+    }
+  }, [values.state, values.district, values.mandal, values.city, values.stateId, values.districtId, values.mandalId, values.cityId, pincodeData, mandalNameToId, cityNameToId, setFieldValue]);
+
   /* -------------------------
       FIELD MAP
   ------------------------- */

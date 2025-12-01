@@ -8,7 +8,7 @@ import ChequeForms from "../popup-formspart/ChequeForms";
 import CardForms from "../popup-formspart/CardForms";
 import Button from "../../Button/Button";
 import { submitSchoolApplicationSale, mapFormDataToPayload, submitSchoolFastSale, mapFormDataToFastSalePayload, submitSchoolApplicationSaleCreate, mapSchoolApplicationSaleToPayload } from "../../../hooks/school-apis/SchoolSubmissionApi";
-import { submitCollegeApplicationConfirmation, mapCollegeFormDataToPayload, submitCollegeApplicationSale, mapCollegeApplicationSaleToPayload } from "../../../hooks/college-apis/CollegeSubmissionApi";
+import { submitCollegeApplicationConfirmation, mapCollegeFormDataToPayload, submitCollegeApplicationSale, mapCollegeApplicationSaleToPayload, submitCollegeFastSale, mapCollegeFastSaleToPayload, submitCollegeApplicationSaleComplete, mapCollegeApplicationSaleCompleteToPayload } from "../../../hooks/college-apis/CollegeSubmissionApi";
 
 const PaymentPopup = ({ 
   onClose, 
@@ -42,7 +42,11 @@ const PaymentPopup = ({
         return "Finish College Confirmation";
       }
     }
-    // For regular sale - both college and school show "Finish Sale"
+    // For regular college application sale, show "Finish College Sale"
+    if (type === "college" && saleType === "regular") {
+      return "Finish College Sale";
+    }
+    // For regular sale - school shows "Finish Sale"
     return "Finish Sale";
   };
 
@@ -72,17 +76,17 @@ const PaymentPopup = ({
       let response;
 
       if (type === "college") {
-        // Check if it's regular sale (application sale) or confirmation
-        if (saleType === "regular") {
-          // Map college application sale form data to API payload
-          console.log('🔍 ===== COLLEGE APPLICATION SALE DATA BEFORE MAPPING (PaymentPopup) =====');
+        // Check if it's fast sale, regular sale (application sale), or confirmation
+        if (saleType === "fast") {
+          // Map college fast sale form data to API payload
+          console.log('🔍 ===== COLLEGE FAST SALE DATA BEFORE MAPPING (PaymentPopup) =====');
           console.log('collegeFormData (full form):', collegeFormData);
           console.log('paymentFormData:', paymentFormData);
           console.log('detailsObject:', detailsObject);
           console.log('activeTab:', activeTab);
           console.log('==============================================================');
           
-          payload = mapCollegeApplicationSaleToPayload(
+          payload = mapCollegeFastSaleToPayload(
             collegeFormData || {},
             paymentFormData,
             detailsObject || {},
@@ -91,7 +95,7 @@ const PaymentPopup = ({
 
           // Log the complete payload object to console in a readable format
           console.log("===========================================");
-          console.log("📤 SUBMITTING COLLEGE APPLICATION SALE PAYLOAD TO BACKEND");
+          console.log("📤 SUBMITTING COLLEGE FAST SALE PAYLOAD TO BACKEND");
           console.log("===========================================");
           console.log("📋 Complete Payload Object:");
           console.log(payload);
@@ -103,17 +107,66 @@ const PaymentPopup = ({
           console.log("  - studAdmsNo:", payload.studAdmsNo);
           console.log("  - firstName:", payload.firstName);
           console.log("  - lastName:", payload.lastName);
+          console.log("  - genderId:", payload.genderId);
           console.log("  - academicYearId:", payload.academicYearId);
           console.log("  - branchId:", payload.branchId);
           console.log("  - classId:", payload.classId);
+          console.log("  - orientationId:", payload.orientationId);
+          console.log("  - studentTypeId:", payload.studentTypeId);
+          console.log("  - Payment Mode ID:", payload.paymentDetails?.paymentModeId);
+          console.log("  - Payment Amount:", payload.paymentDetails?.amount);
+          console.log("===========================================");
+
+          // Submit to college fast sale API
+          console.log("📤 Using college fast sale endpoint: /student_fast_sale/fast-sale");
+          response = await submitCollegeFastSale(payload);
+        } else if (saleType === "regular") {
+          // Map college application sale complete form data to API payload
+          console.log('🔍 ===== COLLEGE APPLICATION SALE COMPLETE DATA BEFORE MAPPING (PaymentPopup) =====');
+          console.log('collegeFormData (full form):', collegeFormData);
+          console.log('paymentFormData:', paymentFormData);
+          console.log('detailsObject:', detailsObject);
+          console.log('activeTab:', activeTab);
+          console.log('==============================================================');
+          
+          payload = mapCollegeApplicationSaleCompleteToPayload(
+            collegeFormData || {},
+            paymentFormData,
+            detailsObject || {},
+            activeTab
+          );
+
+          // Log the complete payload object to console in a readable format
+          console.log("===========================================");
+          console.log("📤 SUBMITTING COLLEGE APPLICATION SALE COMPLETE PAYLOAD TO BACKEND");
+          console.log("===========================================");
+          console.log("📋 Complete Payload Object:");
+          console.log(payload);
+          console.log("===========================================");
+          console.log("📄 Payload as JSON (formatted):");
+          console.log(JSON.stringify(payload, null, 2));
+          console.log("===========================================");
+          console.log("📊 Payload Summary:");
+          console.log("  - studAdmsNo:", payload.studAdmsNo);
+          console.log("  - firstName:", payload.firstName);
+          console.log("  - lastName:", payload.lastName);
+          console.log("  - genderId:", payload.genderId);
+          console.log("  - appTypeId:", payload.appTypeId);
+          console.log("  - quotaId:", payload.quotaId);
+          console.log("  - academicYearId:", payload.academicYearId);
+          console.log("  - branchId:", payload.branchId);
+          console.log("  - classId:", payload.classId);
+          console.log("  - orientationId:", payload.orientationId);
+          console.log("  - studentTypeId:", payload.studentTypeId);
           console.log("  - Siblings count:", payload.siblings?.length || 0);
           console.log("  - Concessions count:", payload.concessions?.length || 0);
           console.log("  - Payment Mode ID:", payload.paymentDetails?.paymentModeId);
           console.log("  - Payment Amount:", payload.paymentDetails?.amount);
           console.log("===========================================");
 
-          // Submit to college application sale API
-          response = await submitCollegeApplicationSale(payload);
+          // Submit to college application sale complete API
+          console.log("📤 Using college application sale complete endpoint: /student_fast_sale/college-application-sale");
+          response = await submitCollegeApplicationSaleComplete(payload);
         } else {
           // Map college confirmation form data to API payload
           console.log('🔍 ===== COLLEGE CONFIRMATION DATA BEFORE MAPPING (PaymentPopup) =====');

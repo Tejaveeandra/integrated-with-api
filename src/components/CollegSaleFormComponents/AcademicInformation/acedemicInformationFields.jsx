@@ -11,7 +11,7 @@ export const academicFields = [
     maxLength:"12",
     placeholder: "Enter Hall Ticket Number",
   },
-
+ 
   {
     name: "schoolState",
     label: "School State",
@@ -28,7 +28,7 @@ export const academicFields = [
     label: "School Name",
     options: ["School-1", "School-2"],
   },
-
+ 
   {
     name: "tenthHallTicketNo",
     label: "10th Hall Ticket No",
@@ -45,7 +45,7 @@ export const academicFields = [
         maxLength:"12",
     placeholder: "Enter Inter 1st Year Hall Ticket No",
   },
-
+ 
   {
     name: "interHallTicketNo",
     label: "Inter Hall Ticket No",
@@ -54,7 +54,7 @@ export const academicFields = [
         maxLength:"12",
     placeholder: "Enter Inter Hall Ticket No",
   },
-
+ 
   { name: "clgState", label: "College State", options: ["State-1", "State-2"] },
   {
     name: "clgDistrict",
@@ -62,16 +62,16 @@ export const academicFields = [
     options: ["District-1", "District-2"],
   },
   { name: "clgType", label: "College Type", options: ["Type-1", "Type-2"] },
-
+ 
   {
     name: "collegeName",
     label: "College Name",
     options: ["College-1", "College-2"],
   },
-
+ 
   { name: "scoreAppNo", label: "Score App No", type: "text",inputRule:"digitsOnly",maxLength:"8",placeholder:"Enter Score App Number", disabled: false},
   { name: "scoreMarks", label: "Score Marks", type: "text",inputRule:"digitsOnly",maxLength:"3",placeholder:"Enter Score Marks", disabled: false },
-
+ 
   { name: "foodType", label: "Food Type", options: ["Veg", "Non-Veg"] },
   {
     name: "bloodGroup",
@@ -85,7 +85,7 @@ export const academicFields = [
     options: ["Hindu", "Muslim", "Christian"],
   },
 ];
-
+ 
 // ============================
 // LAYOUT DEFINITIONS
 // ============================
@@ -95,19 +95,19 @@ export const academicLayouts = {
     ["schoolType", "schoolName", "scoreAppNo"],
     ["scoreMarks", "", ""],
   ],
-
+ 
   "INTER2": [
     ["tenthHallTicketNo", "interFirstYearHallTicketNo", "clgState"],
     ["clgDistrict", "clgType", "collegeName"],
     ["scoreAppNo", "scoreMarks", ""],
   ],
-
+ 
   "LONG_TERM": [
     ["interHallTicketNo", "clgState", "clgDistrict"],
     ["clgType", "collegeName", "scoreAppNo"],
     ["scoreMarks", "", ""],
   ],
-
+ 
   "SHORT_TERM": [
     ["interHallTicketNo", "clgState", "clgDistrict"],
     ["clgType", "collegeName", "scoreAppNo"],
@@ -118,7 +118,7 @@ export const academicLayouts = {
     ["schoolType", "schoolName", "scoreAppNo"],
     ["scoreMarks", "", ""],
   ],
-
+ 
   // COMMON rows for ALL orientation types
   // common: [
   //   ["scoreAppNo", "", ""],
@@ -126,12 +126,12 @@ export const academicLayouts = {
   //   ["caste", "religion", ""],
   // ],
 };
-
+ 
 // ============================
 // DYNAMIC LAYOUT SELECTOR
 // ============================
 export const getAcademicLayout = (joiningClass) => {
   if (!joiningClass) return academicLayouts[""];  // default
-
+ 
   return academicLayouts[joiningClass] || academicLayouts[""];
 };

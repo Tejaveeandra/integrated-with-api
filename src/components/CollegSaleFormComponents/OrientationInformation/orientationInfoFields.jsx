@@ -67,7 +67,7 @@ export const orientationInfoFields = [
     options: ["Type-1", "Type-2"],
   },
 ];
-
+ 
 export const orientationInfoFieldsLayout = [
   { id: "row1", fields: ["academicYear", "city", "campusName"] },
   { id: "row2", fields: ["joiningClass", "orientationName", "studentType"] },

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useFormikContext } from "formik";
 import styles from "./ParentInformation.module.css";
 
 import {
@@ -15,15 +16,9 @@ import plusIconBlueColor from "../../../assets/plusIconBlueColor";
 
 const ParentInformationForSchool = () => {
   const [showSibling, setShowSibling] = useState(true);
-
-  const [values, setValues] = useState({
-    fatherName: "",
-    mobileNumber: "",
-  });
-
-  const setFieldValue = (field, value) => {
-    setValues((prev) => ({ ...prev, [field]: value }));
-  };
+  
+  // Use Formik context to store values in the main form
+  const { values, setFieldValue } = useFormikContext();
 
   // Map field name → field config
   const fieldMap = parentInfoFields.reduce((acc, f) => {
@@ -57,7 +52,16 @@ const ParentInformationForSchool = () => {
               <div key={fname} className={styles.clgAppSaleFieldCell}>
                 {renderField(fname, fieldMap, {
                   value: values[fname] ?? "",
-                  onChange: (e) => setFieldValue(fname, e.target.value),
+                  onChange: (e) => {
+                    const value = e.target.value;
+                    // Map mobileNumber to fatherMobile for consistency
+                    if (fname === "mobileNumber") {
+                      setFieldValue("fatherMobile", value);
+                      setFieldValue("mobileNumber", value); // Keep both for backward compatibility
+                    } else {
+                      setFieldValue(fname, value);
+                    }
+                  },
                 })}
               </div>
             ))}

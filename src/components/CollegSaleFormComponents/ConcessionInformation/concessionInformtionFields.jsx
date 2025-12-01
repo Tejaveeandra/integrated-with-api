@@ -39,11 +39,10 @@ export const concessionInformationFields = [
   {
     name: "concessionReason",
     label: "Concession Reason",
-    type: "text",
+    type: "select",
+    options: [], // Will be populated from API
     disabled: false,
-    inputRule: "alpha",
-    maxLength: "20",
-    placeholder: "Enter Concession Reason",
+    placeholder: "Select Concession Reason",
   },
 ];
 

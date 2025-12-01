@@ -40,59 +40,79 @@ const CollegeSalePage = () => {
     firstName: "",
     surName: "",
     gender: "",
+    genderId: null, // Backend ID for gender
     aaparNo: "",
     dob: "",
     aadharCardNo: "",
     quotaAdmissionReferredBy: "",
+    quotaId: null, // Backend ID for quota
     employeeId: "",
     admissionType: "",
+    appTypeId: null, // Backend ID for admission type
 
     // Parent Information
     fatherName: "",
     mobileNumber: "",
     email: "",
-    sector: "",
-    occupation: "",
-    other: "",
+    fatherSector: "", // Display label for father sector
+    fatherSectorId: null, // Backend ID for father sector
+    fatherOccupation: "", // Display label for father occupation
+    fatherOccupationId: null, // Backend ID for father occupation
+    fatherOther: "",
     motherName: "",
+    motherSector: "",
+    motherSectorId: null, // Backend ID for mother sector
+    motherOccupation: "",
+    motherOccupationId: null, // Backend ID for mother occupation
+    motherOther: "",
 
     // Orientation
     academicYear: "",
-    academicYearId: "",
+    academicYearId: null, // Backend ID for academic year
     branchName: "",
-    branchId: "",
+    branchId: null, // Backend ID for branch (same as campusId)
     branchType: "",
     orientationName: "",
-    orientationId: "",
+    orientationId: null, // Backend ID for orientation
     city: "",
-    cityId: "",
+    cityId: null, // Backend ID for city
     campusName: "",
-    campusId: "",
+    campusId: null, // Backend ID for campus/branch
     joiningClass: "",
-    classId: "",
-    joiningClassId: "",
+    classId: null, // Backend ID for class
+    joiningClassId: null, // Backend ID for joining class (same as classId)
     studentType: "",
-    studentTypeId: "",
+    studentTypeId: null, // Backend ID for student type
 
     // Academic
     hallTicketNo: "",
     schoolState: "",
+    schoolStateId: null, // Backend ID for school state
     schoolDistrict: "",
+    schoolDistrictId: null, // Backend ID for school district
     schoolType: "",
+    schoolTypeId: null, // Backend ID for school type
     schoolName: "",
     tenthHallTicketNo: "",
     interFirstYearHallTicketNo: "",
     interHallTicketNo: "",
     clgState: "",
+    preCollegeStateId: null, // Backend ID for college state
     clgDistrict: "",
+    preCollegeDistrictId: null, // Backend ID for college district
     clgType: "",
+    preCollegeTypeId: null, // Backend ID for college type
     collegeName: "",
     scoreAppNo: "",
     scoreMarks: "",
     foodType: "",
+    foodTypeId: null, // Backend ID for food type
     bloodGroup: "",
+    bloodGroupId: null, // Backend ID for blood group
     caste: "",
+    casteId: null, // Backend ID for caste
     religion: "",
+    religionId: null, // Backend ID for religion
 
     // Address
     doorNo: "",
@@ -101,18 +121,24 @@ const CollegeSalePage = () => {
     area: "",
     pincode: "",
     state: "",
+    stateId: null, // Backend ID for state
     district: "",
+    districtId: null, // Backend ID for district
     mandal: "",
+    mandalId: null, // Backend ID for mandal
     cityAddress: "",
     gpin: "",
 
     // Concession
     firstYearConcession: "",
+    firstYearConcessionTypeId: null, // Backend ID for "1st year" concession type
     secondYearConcession: "",
+    secondYearConcessionTypeId: null, // Backend ID for "2nd year" concession type
     referredBy: "",
     description: "",
     authorizedBy: "",
     concessionReason: "",
+    concessionReasonId: null, // Backend ID for concession reason
 
     siblings: []
   };
@@ -136,12 +162,48 @@ const CollegeSalePage = () => {
     });
     // Pre-populate Formik values if not already set
     if (formikRef.current) {
+      // Set academic year and ID
       if (data.academicYear && !formikRef.current.values.academicYear) {
         formikRef.current.setFieldValue("academicYear", data.academicYear);
       }
+      if (data.academicYearId !== null && data.academicYearId !== undefined && !formikRef.current.values.academicYearId) {
+        console.log("✅ Setting academicYearId in Formik (for backend):", data.academicYearId);
+        formikRef.current.setFieldValue("academicYearId", data.academicYearId);
+      } else if (data.academicYearId === null || data.academicYearId === undefined) {
+        console.warn("⚠️ academicYearId is null/undefined - check API response");
+      }
+      
+      // Set campus name and ID
       if (data.campusName && !formikRef.current.values.campusName) {
         formikRef.current.setFieldValue("campusName", data.campusName);
       }
+      if (data.campusId !== null && data.campusId !== undefined && !formikRef.current.values.campusId) {
+        console.log("✅ Setting campusId in Formik (for backend):", data.campusId);
+        formikRef.current.setFieldValue("campusId", data.campusId);
+        formikRef.current.setFieldValue("branchId", data.campusId); // Also set branchId
+      } else if (data.campusId === null || data.campusId === undefined) {
+        console.warn("⚠️ campusId is null/undefined - check API response");
+      }
+      
+      // Set city name and ID
+      if (data.cityName && !formikRef.current.values.city) {
+        formikRef.current.setFieldValue("city", data.cityName);
+      }
+      if (data.cityId !== null && data.cityId !== undefined && !formikRef.current.values.cityId) {
+        console.log("✅ Setting cityId in Formik (for backend):", data.cityId);
+        formikRef.current.setFieldValue("cityId", data.cityId);
+      }
+      
+      // Log final Formik values to verify IDs are stored
+      console.log("📋 Formik values after setting IDs:", {
+        academicYear: formikRef.current.values.academicYear,
+        academicYearId: formikRef.current.values.academicYearId,
+        campusName: formikRef.current.values.campusName,
+        campusId: formikRef.current.values.campusId,
+        branchId: formikRef.current.values.branchId,
+        city: formikRef.current.values.city,
+        cityId: formikRef.current.values.cityId
+      });
     }
   }, []);
 
@@ -196,18 +258,22 @@ const CollegeSalePage = () => {
               lefticon={applicationSaleicon}
               type="button"
               onClick={() => {
-                // Store all form values
-                const values = formik.values;
+                // Store all form values (make a deep copy to ensure latest state)
+                const values = JSON.parse(JSON.stringify(formik.values));
                 
-                // Separate concession data (collegeFormData)
-                const concessionData = {
-                  firstYearConcession: values.firstYearConcession || "",
-                  secondYearConcession: values.secondYearConcession || "",
-                  referredBy: values.referredBy || "",
-                  description: values.description || "",
-                  authorizedBy: values.authorizedBy || "",
-                  concessionReason: values.concessionReason || "",
-                };
+                // Log concession data before passing to PaymentPopup
+                console.log('📋 ===== COLLEGE SALE FORM VALUES (Before PaymentPopup) =====');
+                console.log('Concession Data:', {
+                  firstYearConcession: values.firstYearConcession,
+                  firstYearConcessionTypeId: values.firstYearConcessionTypeId,
+                  secondYearConcession: values.secondYearConcession,
+                  secondYearConcessionTypeId: values.secondYearConcessionTypeId,
+                  concessionReason: values.concessionReason,
+                  authorizedBy: values.authorizedBy,
+                  referredBy: values.referredBy,
+                  description: values.description,
+                });
+                console.log('============================================================');
                 
                 // Separate academic/orientation data (collegeAcademicFormData)
                 // Include both labels (for display) and IDs (for backend)
@@ -229,7 +295,7 @@ const CollegeSalePage = () => {
                   courseNameId: values.orientationId || 0,
                 };
                 
-                // Store all form data for college application sale
+                // Store all form data for college application sale (includes all concession fields)
                 setFormValues(values);
                 setAcademicFormValues(academicData);
                 

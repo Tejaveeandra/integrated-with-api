@@ -37,11 +37,20 @@ const SiblingInformation = () => {
       let field = { ...f };
 
       if (f.name === "relationType") {
-        field.options = relationData?.data.map((r) => r.name) || [];
+        // Handle different possible response structures: relationData.data or relationData
+        const relationArray = Array.isArray(relationData?.data) 
+          ? relationData.data 
+          : (Array.isArray(relationData) ? relationData : []);
+        field.options = relationArray.map((r) => r.name || r.relationName || r.label || '');
       }
 
       if (f.name === "selectClass") {
-        field.options = classData?.data.map((c) => c.name) || [];
+        // Handle different possible response structures: classData.data or classData
+        // Note: getAllClasses already normalizes to array, but check both for safety
+        const classArray = Array.isArray(classData?.data) 
+          ? classData.data 
+          : (Array.isArray(classData) ? classData : []);
+        field.options = classArray.map((c) => c.name || c.className || c.label || '');
       }
 
       acc[f.name] = field;
